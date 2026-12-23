@@ -4,6 +4,10 @@ Capture a terminal window with OBS, render a repeatable VHS tape or import
 a recording. Keep the source alongside a titled H.264 MP4 and a poster.
 On supported Macs, generate local metadata and timed captions.
 
+Run `demo` to see the commands and examples. Run `demo render` to make a
+sample clip with the current terminal palette. Use `demo list` to find it.
+Recording starts only after you choose `demo live` and confirm the preview.
+
 ## Install
 
 Run `nix build` and `./result/bin/demo --help`, or add the flake input
@@ -27,8 +31,8 @@ out of settings, tapes, notes and recorded windows. Review outputs before sharin
 
 ## Scripted capture
 
-Run `demo render ~/.config/terminal-demos/scripts/example.tape` or use
-`demo render example.tape` from this checkout. Install Chrome or Chromium on
+Run `demo render` for the bundled example, or pass your own tape with
+`demo render walkthrough.tape`. Install Chrome or Chromium on
 macOS. Tapes execute shell commands with your account permissions. Use trusted,
 self-contained [VHS tapes](https://github.com/charmbracelet/vhs) without
 `Output`, `Source` or display directives. The working directory is a new clip

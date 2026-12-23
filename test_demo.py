@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -10,6 +12,36 @@ import obs
 
 
 class Demo(unittest.TestCase):
+    def test_no_arguments_show_help_without_loading_settings(self):
+        output = io.StringIO()
+        with (
+            patch("sys.argv", ["demo"]),
+            contextlib.redirect_stdout(output),
+            patch.object(demo, "settings") as settings,
+        ):
+            demo.main()
+        settings.assert_not_called()
+        for text in ("demo render", "demo list", "live", "transcribe", "Examples"):
+            self.assertIn(text, output.getvalue())
+
+    def test_example_uses_the_bundled_tape(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            contextlib.chdir(tmp),
+            patch.object(demo, "settings", return_value={}),
+            patch.object(demo, "capture") as capture,
+        ):
+            Path("example.tape").write_text("untrusted")
+            with patch("sys.argv", ["demo", "render"]):
+                demo.main()
+            self.assertEqual(
+                capture.call_args.args[0].source,
+                Path(demo.__file__).with_name("example.tape"),
+            )
+            with patch("sys.argv", ["demo", "render", "other.tape"]):
+                demo.main()
+            self.assertEqual(capture.call_args.args[0].source, Path("other.tape"))
+
     def test_timing(self):
         cues = [dict(start=59.9999, end=3612.015, text="first line")]
         self.assertIn("00:01:00,000 --> 01:00:12,015", demo.captions(cues, "srt"))

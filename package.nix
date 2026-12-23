@@ -27,7 +27,7 @@ stdenvNoCC.mkDerivation {
   '';
   installPhase = ''
     mkdir -p $out/lib
-    cp demo.py obs.py Apple.swift $out/lib
+    cp demo.py obs.py Apple.swift example.tape $out/lib
     makeWrapper ${python}/bin/python $out/bin/demo \
       --prefix PATH : ${
         lib.makeBinPath [

@@ -274,22 +274,45 @@ def capture(args, config):
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser(prog="demo")
-    commands = parser.add_subparsers(dest="command", required=True)
-    for name in (
-        "live",
-        "render",
-        "ingest",
-        "annotate",
-        "transcribe",
-        "list",
-        "reveal",
-    ):
-        cmd = commands.add_parser(name)
+    parser = argparse.ArgumentParser(
+        prog="demo",
+        description="Record, render and find terminal demos.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Examples
+  demo render                     Render the bundled example with your current colors
+  demo render walkthrough.tape    Run a trusted VHS script
+  demo ingest recording.mov       Import an existing recording
+  demo list                       Find a clip ID
+
+Run demo COMMAND --help for details.""",
+    )
+    commands = parser.add_subparsers(title="Actions", dest="command", metavar="COMMAND")
+    actions = {
+        "render": "Render a trusted VHS tape or the bundled example",
+        "live": "Record a window using a configured local OBS scene",
+        "ingest": "Import a video into the clip library",
+        "list": "List clips with their IDs and creation dates",
+        "reveal": "Show a clip folder and open it on macOS",
+        "annotate": "Regenerate a clip description and outline on macOS",
+        "transcribe": "Generate captions from a narrated video on macOS",
+    }
+    for name, description in actions.items():
+        cmd = commands.add_parser(name, help=description, description=description)
         if name in ("annotate", "transcribe", "reveal"):
-            cmd.add_argument("id", type=str)
-        if name in ("render", "ingest", "transcribe"):
-            cmd.add_argument("source", type=Path)
+            cmd.add_argument("id", metavar="ID", help="clip ID from demo list")
+        if name == "render":
+            cmd.add_argument(
+                "source",
+                type=Path,
+                nargs="?",
+                metavar="TAPE",
+                default=Path(__file__).with_name("example.tape"),
+                help="trusted VHS script that runs with your account permissions",
+            )
+        elif name in ("ingest", "transcribe"):
+            cmd.add_argument(
+                "source", type=Path, metavar="VIDEO", help="path to the video file"
+            )
         if name in ("live", "render", "ingest", "annotate"):
             cmd.add_argument(
                 "--notes",
@@ -297,6 +320,9 @@ def main():
                 help="description for local annotation instead of frame text",
             )
     args = parser.parse_args()
+    if args.command is None:
+        parser.print_help()
+        return
     config = settings()
     if args.command in ("live", "render", "ingest"):
         return capture(args, config)
